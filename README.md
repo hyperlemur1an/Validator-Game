@@ -1,22 +1,45 @@
 # VALIDATOR_LIFE // Ethereum Protocol Simulator & Game
 
-A **100% local-only**, browser-based Ethereum Proof-of-Stake protocol game and interactive simulator built in Next.js + TypeScript. Operate an Ethereum validator slot-by-slot across modern **Pectra (`Electra`)** and **Fusaka (`Fulu`)** protocol rules with classic phosphor-green-on-black CRT hacker terminal craft and plain-English beginner tooltips everywhere.
+A **100% local-only**, browser-based Ethereum Proof-of-Stake protocol game and interactive simulator. Operate an Ethereum validator slot-by-slot across modern **Pectra (`Electra`)** and **Fusaka (`Fulu`)** rules with classic black-and-green hacker terminal craft and plain-English tooltips for complete beginners.
 
-## Non-Negotiable Local-Only Guarantees
-- **Zero Outbound Internet Traffic:** No external APIs, no Ethereum RPCs, no remote databases, no Google Fonts, no CDN assets, no analytics, and `NEXT_TELEMETRY_DISABLED=1`.
-- **Strict Localhost Binding:** Dev and preview servers bind exclusively to `127.0.0.1:3000`.
-- **Strict Content-Security-Policy (CSP):** `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self';`.
-- **Pure TypeScript Engine (No Python Required):** All consensus math runs locally in `src/engine/` using exact `bigint` Gwei precision (<5ms per turn).
-- **Local-First Persistence (Neon-Ready):** Automatically creates `./data/validator-life.db` via Drizzle ORM + `better-sqlite3` (`STORAGE_MODE=local`). A strictly gated dormant Neon Postgres + Neon Auth stub lives in `src/db/adapters/neon-stub.ts`.
+---
 
-## Quick Start
+## How to Play (No Coding Required — 3 Steps)
+
+1. **Install Node.js once** (free, takes 1 minute): download the **LTS** installer from [nodejs.org](https://nodejs.org) if you don't already have it.
+2. **Download the game**: click the green **`<> Code`** button on GitHub -> **`Download ZIP`**, then unzip the folder.
+3. **Double-click to play**:
+   - **Windows:** double-click **`PLAY_WINDOWS.bat`**
+   - **Mac:** double-click **`PLAY_MAC.command`** *(if macOS asks for permission on first open: right-click -> **Open**)*
+   - **Linux:** run **`./PLAY_LINUX.sh`**
+
+The launcher automatically sets up the game on first run (about 30–60 seconds, once only), starts the private local server on your computer, and **automatically opens your web browser straight into Slot 1**.
+
+When you're done playing, simply close the launcher window. Your progress, mastery badges, and replays stay saved locally on your machine in `./data/validator-life.db`.
+
+---
+
+## For Developers (Command Line)
 
 ```bash
-npm install
-npm run test       # Run Vitest consensus math, persistence & security audit suite
-npm run build      # Verify TypeScript + Next.js production build
-npm run dev        # Launch strictly on http://127.0.0.1:3000
+git clone https://github.com/hyperlemur1an/Validator-Game.git
+cd Validator-Game
+npm run play       # Auto-sets up, starts on 127.0.0.1:3000, and opens browser
 ```
+
+Other scripts:
+- `npm run test` — Run Vitest consensus math, persistence & zero-network security audit suite
+- `npm run build` — Verify TypeScript + Next.js production build
+- `npm run dev` — Run development server strictly bound to `127.0.0.1:3000`
+
+---
+
+## Local-Only & Privacy Guarantees
+- **Zero Outbound Internet Traffic While Playing:** No external APIs, no Ethereum RPCs, no remote databases, no Google Fonts, no CDN assets, no analytics, and `NEXT_TELEMETRY_DISABLED=1`.
+- **Strict Localhost Binding:** Runs exclusively on `127.0.0.1:3000`.
+- **Strict Content-Security-Policy (CSP):** `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self';`.
+- **Pure TypeScript Consensus Engine (No Python Required):** All Ethereum consensus math runs locally in `src/engine/` using exact `bigint` Gwei precision (<5ms per turn).
+- **Local-First Persistence (Neon-Ready):** Auto-creates `./data/validator-life.db` via Drizzle ORM + `better-sqlite3` (`STORAGE_MODE=local`). A strictly gated dormant Neon Postgres + Neon Auth stub lives in `src/db/adapters/neon-stub.ts`.
 
 ## Game Modes
 1. **Guided Campaign (8 Progressive Chapters):**
