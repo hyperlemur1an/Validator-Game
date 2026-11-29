@@ -33,6 +33,7 @@ import { CampaignSelect } from './gameplay/CampaignSelect';
 import { SandboxControls } from './gameplay/SandboxControls';
 import { ProfileReplaysModal } from './gameplay/ProfileReplaysModal';
 import { FieldManualModal } from './learning/FieldManualModal';
+import { StarterGuideModal } from './learning/StarterGuideModal';
 import { PostMortemScreen } from './learning/PostMortemScreen';
 import { TermTooltip } from './learning/TermTooltip';
 import { CRTWrapper } from './terminal/CRTWrapper';
@@ -63,6 +64,7 @@ export function MissionControlApp() {
   const [campaignDrawerOpen, setCampaignDrawerOpen] = useState(false);
 
   // Modals
+  const [guideOpen, setGuideOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [manualTermId, setManualTermId] = useState<string | null>(null);
   const [opsOpen, setOpsOpen] = useState(false);
@@ -319,17 +321,24 @@ export function MissionControlApp() {
       }
 
       if (e.key === 'Escape') {
+        setGuideOpen(false);
         setManualOpen(false);
         setOpsOpen(false);
         setReplaysModalOpen(false);
         return;
       }
 
-      if (manualOpen || opsOpen || replaysModalOpen) return;
+      if (guideOpen || manualOpen || opsOpen || replaysModalOpen) return;
 
       if (e.key === '?') {
         e.preventDefault();
         openManual();
+        return;
+      }
+
+      if (e.key.toLowerCase() === 'g') {
+        e.preventDefault();
+        setGuideOpen(true);
         return;
       }
 
@@ -368,6 +377,7 @@ export function MissionControlApp() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
+    guideOpen,
     manualOpen,
     opsOpen,
     replaysModalOpen,
@@ -591,6 +601,7 @@ export function MissionControlApp() {
               return next;
             });
           }}
+          onOpenGuide={() => setGuideOpen(true)}
           onOpenManual={openManual}
           onOpenReplays={() => setReplaysModalOpen(true)}
         />
@@ -725,16 +736,26 @@ export function MissionControlApp() {
                 {snapshot.turnCount === 0 && (
                   <div className="border border-crt-phosphor/60 bg-crt-phosphor/10 p-2.5 flex flex-wrap items-center justify-between gap-2">
                     <span className="text-crt-phosphor font-bold">
-                      &gt; READY AT SLOT 1 — Press [STEP +1 SLOT] or [▶ AUTO-PILOT] to begin!
+                      &gt; READY AT SLOT 1 — New to this? Read the 2-min Starter Guide, or press Auto-Pilot to begin!
                     </span>
-                    <button
-                      id="btn-quick-start-auto"
-                      type="button"
-                      onClick={() => setIsPlaying(true)}
-                      className="terminal-btn-primary px-3 py-1 font-bold"
-                    >
-                      [▶ START AUTO-PILOT]
-                    </button>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        id="btn-quick-starter-guide"
+                        type="button"
+                        onClick={() => setGuideOpen(true)}
+                        className="terminal-btn px-2.5 py-1 font-bold text-crt-cyan border-crt-cyan/60 hover:border-crt-cyan"
+                      >
+                        [★ STARTER GUIDE]
+                      </button>
+                      <button
+                        id="btn-quick-start-auto"
+                        type="button"
+                        onClick={() => setIsPlaying(true)}
+                        className="terminal-btn-primary px-3 py-1 font-bold"
+                      >
+                        [▶ START AUTO-PILOT]
+                      </button>
+                    </div>
                   </div>
                 )}
               </section>
@@ -828,6 +849,7 @@ export function MissionControlApp() {
           onStepSlot={handleStepSlot}
           onOpenOps={() => openOpsTab('client')}
           onToggleSpecTrace={() => setSpecTraceOpen((o) => !o)}
+          onOpenGuide={() => setGuideOpen(true)}
           onOpenManual={() => openManual()}
           onOpenReplays={() => setReplaysModalOpen(true)}
           onSkipDuty={() =>
@@ -836,6 +858,18 @@ export function MissionControlApp() {
         />
 
         {/* MODALS */}
+        <StarterGuideModal
+          isOpen={guideOpen}
+          onClose={() => setGuideOpen(false)}
+          onStartAutoPilot={() => {
+            if (snapshot.outcome.status === 'RUNNING' && !snapshot.pendingInterrupt) {
+              setIsPlaying(true);
+            }
+          }}
+          onStartChapterOne={() => startSession('campaign', CAMPAIGN_SCENARIOS[0].id)}
+          onOpenManual={openManual}
+        />
+
         <FieldManualModal
           isOpen={manualOpen}
           initialTermId={manualTermId}

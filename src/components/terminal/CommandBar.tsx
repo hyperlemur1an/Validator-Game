@@ -12,6 +12,7 @@ interface CommandBarProps {
   onStepSlot: () => void;
   onOpenOps: () => void;
   onToggleSpecTrace: () => void;
+  onOpenGuide: () => void;
   onOpenManual: () => void;
   onOpenReplays: () => void;
   onSkipDuty: () => void;
@@ -25,6 +26,7 @@ export function CommandBar({
   onStepSlot,
   onOpenOps,
   onToggleSpecTrace,
+  onOpenGuide,
   onOpenManual,
   onOpenReplays,
   onSkipDuty,
@@ -68,6 +70,11 @@ export function CommandBar({
             keyLabel: 'R',
             label: 'REPLAYS',
             onClick: onOpenReplays,
+          },
+          {
+            keyLabel: 'G',
+            label: 'GUIDE',
+            onClick: onOpenGuide,
           },
           {
             keyLabel: '?',

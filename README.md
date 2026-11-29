@@ -2,6 +2,9 @@
 
 A **100% local-only**, browser-based Ethereum Proof-of-Stake protocol game and interactive simulator. Operate an Ethereum validator slot-by-slot across modern **Pectra (`Electra`)** and **Fusaka (`Fulu`)** rules with classic black-and-green hacker terminal craft and plain-English tooltips for complete beginners.
 
+> **New to Ethereum or staring at the screen wondering if it's a rocket ship?**  
+> Read the **[Complete Beginner's Starter Guide (`STARTER_GUIDE.md`)](STARTER_GUIDE.md)** — a friendly 5-minute primer explaining the underlying tech, every panel on the screen, and your first 60 seconds of play. *(You can also click **`[★ STARTER GUIDE]`** or press **`G`** anytime inside the game!)*
+
 ---
 
 ## Option 1: Instant Play in Your Browser (Zero Installs — Safest & Easiest)
@@ -73,4 +76,5 @@ Other scripts:
 - `[M]` Node Ops (Client Diversity, Pectra EIP-7251/7002, Maintenance)
 - `[T]` Toggle `"UNDER THE HOOD [SPEC MATH]"` Drawer
 - `[R]` Saved Replays, Local Profiles & Leaderboard
+- `[G]` Beginner Starter Guide (zero-jargon primer & screen tour)
 - `[?]` Searchable Ethereum Field Manual

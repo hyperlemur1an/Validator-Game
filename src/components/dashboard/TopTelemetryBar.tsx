@@ -27,6 +27,7 @@ interface TopTelemetryBarProps {
   onChangeSpeed: (speed: 1 | 2 | 4) => void;
   onToggleRealtimeClock: () => void;
   onToggleCrt: () => void;
+  onOpenGuide: () => void;
   onOpenManual: (termId?: string) => void;
   onOpenReplays: () => void;
 }
@@ -48,6 +49,7 @@ export function TopTelemetryBar({
   onChangeSpeed,
   onToggleRealtimeClock,
   onToggleCrt,
+  onOpenGuide,
   onOpenManual,
   onOpenReplays,
 }: TopTelemetryBarProps) {
@@ -136,6 +138,16 @@ export function TopTelemetryBar({
           </button>
 
           <ScanlineToggle enabled={crtEnabled} onToggle={onToggleCrt} />
+
+          <button
+            id="btn-open-starter-guide"
+            type="button"
+            onClick={onOpenGuide}
+            className="terminal-btn-primary px-2 py-1 text-xs font-bold"
+            title="New to Ethereum or this screen? Open the 2-minute plain-English Starter Guide (Hotkey: G)"
+          >
+            [★ STARTER GUIDE]
+          </button>
 
           <button
             id="btn-open-manual"
