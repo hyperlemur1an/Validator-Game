@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    background-color: #040704;
+    color: #68d882;
+    font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #1e5c2b #040704;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: #040704;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: #14451e;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: #00ff41;
+  }
+}
+
+/* Crisp retro CRT scanline & subtle phosphor glow (only active when .crt-active is toggled ON) */
+.crt-active .crt-scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 255, 65, 0.03) 0px,
+    rgba(0, 255, 65, 0.03) 1px,
+    rgba(0, 0, 0, 0.16) 1px,
+    rgba(0, 0, 0, 0.16) 3px
+  );
+  pointer-events: none;
+}
+
+.crt-active .crt-vignette {
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 64%,
+    rgba(0, 0, 0, 0.45) 100%
+  );
+  pointer-events: none;
+}
+
+.crt-active .phosphor-text {
+  text-shadow: 0 0 6px rgba(0, 255, 65, 0.35);
+}
+
+.crt-active .amber-glow {
+  text-shadow: 0 0 6px rgba(255, 176, 0, 0.35);
+}
+
+.crt-active .red-glow {
+  text-shadow: 0 0 7px rgba(255, 51, 51, 0.45);
+}
+
+.terminal-panel {
+  background-color: #081108;
+  border: 1px solid #14451e;
+}
+
+.terminal-panel-header {
+  background-color: #0b170b;
+  border-bottom: 1px solid #14451e;
+}
+
+.terminal-btn {
+  border: 1px solid #14451e;
+  background-color: #081108;
+  color: #68d882;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.terminal-btn:hover:not(:disabled) {
+  border-color: #00ff41;
+  background-color: #0e2412;
+  color: #00ff41;
+}
+
+.terminal-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.terminal-btn-primary {
+  border: 1px solid #00ff41;
+  background-color: rgba(0, 255, 65, 0.12);
+  color: #00ff41;
+}
+
+.terminal-btn-primary:hover:not(:disabled) {
+  background-color: rgba(0, 255, 65, 0.24);
+  box-shadow: 0 0 10px rgba(0, 255, 65, 0.25);
+}
+
+.terminal-btn-amber {
+  border: 1px solid #ffb000;
+  background-color: rgba(255, 176, 0, 0.1);
+  color: #ffb000;
+}
+
+.terminal-btn-amber:hover:not(:disabled) {
+  background-color: rgba(255, 176, 0, 0.2);
+}
+
+.terminal-btn-danger {
+  border: 1px solid #ff3333;
+  background-color: rgba(255, 51, 51, 0.12);
+  color: #ff3333;
+}
+
+.terminal-btn-danger:hover:not(:disabled) {
+  background-color: rgba(255, 51, 51, 0.24);
+}
