@@ -12,35 +12,48 @@ const STRICT_LOCAL_CSP = [
   "form-action 'self'",
 ].join('; ') + ';';
 
+const isStaticExport = process.env.STATIC_EXPORT === '1';
+const basePath = isStaticExport ? process.env.NEXT_PUBLIC_BASE_PATH ?? '' : '';
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  serverExternalPackages: ['better-sqlite3'],
-  async headers() {
-    return [
-      {
-        source: '/(.*)',
-        headers: [
-          {
-            key: 'Content-Security-Policy',
-            value: STRICT_LOCAL_CSP,
-          },
-          {
-            key: 'X-Content-Type-Options',
-            value: 'nosniff',
-          },
-          {
-            key: 'Referrer-Policy',
-            value: 'no-referrer',
-          },
-          {
-            key: 'Permissions-Policy',
-            value: 'geolocation=(), microphone=(), camera=()',
-          },
-        ],
-      },
-    ];
-  },
+  ...(isStaticExport
+    ? {
+        output: 'export',
+        basePath,
+        assetPrefix: basePath ? `${basePath}/` : undefined,
+        trailingSlash: true,
+        images: { unoptimized: true },
+      }
+    : {
+        serverExternalPackages: ['better-sqlite3'],
+        async headers() {
+          return [
+            {
+              source: '/(.*)',
+              headers: [
+                {
+                  key: 'Content-Security-Policy',
+                  value: STRICT_LOCAL_CSP,
+                },
+                {
+                  key: 'X-Content-Type-Options',
+                  value: 'nosniff',
+                },
+                {
+                  key: 'Referrer-Policy',
+                  value: 'no-referrer',
+                },
+                {
+                  key: 'Permissions-Policy',
+                  value: 'geolocation=(), microphone=(), camera=()',
+                },
+              ],
+            },
+          ];
+        },
+      }),
 };
 
 export default nextConfig;

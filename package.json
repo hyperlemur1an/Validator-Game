@@ -7,6 +7,7 @@
     "play": "node scripts/play.mjs",
     "dev": "NEXT_TELEMETRY_DISABLED=1 next dev -H 127.0.0.1 -p 3000",
     "build": "NEXT_TELEMETRY_DISABLED=1 next build",
+    "build:pages": "node scripts/build-pages.mjs",
     "start": "NEXT_TELEMETRY_DISABLED=1 next start -H 127.0.0.1 -p 3000",
     "lint": "NEXT_TELEMETRY_DISABLED=1 next lint",
     "test": "vitest run",

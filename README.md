@@ -4,7 +4,18 @@ A **100% local-only**, browser-based Ethereum Proof-of-Stake protocol game and i
 
 ---
 
-## How to Play (No Coding Required — 3 Steps)
+## Option 1: Instant Play in Your Browser (Zero Installs — Safest & Easiest)
+
+Play directly via GitHub Pages (once Pages is enabled in repository settings):
+- **URL:** `https://hyperlemur1an.github.io/Validator-Game/`
+- **No downloads, no Node.js, no terminal commands.**
+- Runs 100% locally inside your browser's built-in security sandbox with a strict Content-Security-Policy (`connect-src 'self'`), **zero external network calls**, and private on-device `localStorage` saving.
+
+---
+
+## Option 2: Offline Local PC Edition (Double-Click Launchers + SQLite)
+
+If you want to run completely offline from your own hard drive with local SQLite persistence (`./data/validator-life.db`):
 
 1. **Install Node.js once** (free, takes 1 minute): download the **LTS** installer from [nodejs.org](https://nodejs.org) if you don't already have it.
 2. **Download the game**: click the green **`<> Code`** button on GitHub -> **`Download ZIP`**, then unzip the folder.

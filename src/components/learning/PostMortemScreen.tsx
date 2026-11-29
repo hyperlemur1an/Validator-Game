@@ -214,7 +214,11 @@ export function PostMortemScreen({
                 ★ [{outcome.unlockedBadge.code}] — {outcome.unlockedBadge.title}
               </div>
             </div>
-            <span className="text-[10px] text-crt-cyan">SAVED TO SQLITE</span>
+            <span className="text-[10px] text-crt-cyan">
+              {process.env.NEXT_PUBLIC_STATIC_MODE === '1'
+                ? 'SAVED ON DEVICE'
+                : 'SAVED TO SQLITE'}
+            </span>
           </div>
         )}
 
@@ -230,7 +234,9 @@ export function PostMortemScreen({
             }`}
           >
             {saved
-              ? '[✓ REPLAY SAVED TO LOCAL SQLITE]'
+              ? process.env.NEXT_PUBLIC_STATIC_MODE === '1'
+                ? '[✓ REPLAY SAVED ON DEVICE]'
+                : '[✓ REPLAY SAVED TO LOCAL SQLITE]'
               : saving
               ? '[SAVING...]'
               : '[SAVE REPLAY]'}

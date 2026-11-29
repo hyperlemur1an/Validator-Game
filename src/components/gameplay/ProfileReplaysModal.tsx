@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { formatGweiToEth } from '@/engine';
+import { isStaticBrowserMode } from '@/lib/browser-storage';
 import type {
   BadgeRecord,
   EndlessRunRecord,
@@ -37,6 +38,7 @@ export function ProfileReplaysModal({
   const [tab, setTab] = useState<'replays' | 'leaderboard' | 'profiles'>('replays');
   const [newHandle, setNewHandle] = useState('');
   const [selectedReplayId, setSelectedReplayId] = useState<string | null>(null);
+  const staticMode = isStaticBrowserMode();
 
   if (!isOpen) return null;
 
@@ -65,10 +67,15 @@ export function ProfileReplaysModal({
         <div className="terminal-panel-header px-4 py-2.5 flex items-center justify-between">
           <div>
             <h2 className="text-sm font-bold text-crt-phosphor phosphor-text">
-              &gt; LOCAL_SQLITE_ARCHIVE // ./data/validator-life.db
+              {staticMode
+                ? '> LOCAL_BROWSER_ARCHIVE // On-Device Private Storage'
+                : '> LOCAL_SQLITE_ARCHIVE // ./data/validator-life.db'}
             </h2>
             <p className="text-[11px] text-crt-bodyDim">
-              Active Operator: {activeProfile?.handle ?? 'LOCAL_OPERATOR_01'} | 100% Local Persistence (STORAGE_MODE=local)
+              Active Operator: {activeProfile?.handle ?? 'LOCAL_OPERATOR_01'} |{' '}
+              {staticMode
+                ? '100% Private Browser Storage (Zero Server)'
+                : '100% Local Persistence (STORAGE_MODE=local)'}
             </p>
           </div>
           <button

@@ -7,6 +7,7 @@
 /.next/
 /out/
 /build
+/.api-routes-stash/
 
 # Local SQLite database (auto-created on startup)
 /data/

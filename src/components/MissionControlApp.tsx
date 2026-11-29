@@ -19,6 +19,10 @@ import type {
   ReplayRecord,
   ScenarioProgressRecord,
 } from '@/db/storage';
+import {
+  BrowserLocalStorageClient,
+  isStaticBrowserMode,
+} from '@/lib/browser-storage';
 import { TopTelemetryBar } from './dashboard/TopTelemetryBar';
 import { ValidatorStatusPane } from './dashboard/ValidatorStatusPane';
 import { ForkTreeVisualizer } from './dashboard/ForkTreeVisualizer';
@@ -36,6 +40,7 @@ import { GlitchBanner } from './terminal/GlitchBanner';
 import { CommandBar } from './terminal/CommandBar';
 
 export function MissionControlApp() {
+  const staticMode = isStaticBrowserMode();
   const simRef = useRef<ValidatorSimulator | null>(null);
   if (!simRef.current) {
     simRef.current = new ValidatorSimulator({
@@ -66,7 +71,7 @@ export function MissionControlApp() {
   const [dismissedOutcomeKey, setDismissedOutcomeKey] = useState<string | null>(null);
   const recordedOutcomeRef = useRef<string | null>(null);
 
-  // Local SQLite persisted state
+  // Local persisted state (SQLite API in local mode, browser localStorage in static GitHub Pages mode)
   const [activeProfile, setActiveProfile] = useState<ProfileRecord | null>(null);
   const [profiles, setProfiles] = useState<ProfileRecord[]>([]);
   const [scenarioProgress, setScenarioProgress] = useState<ScenarioProgressRecord[]>([]);
@@ -80,8 +85,27 @@ export function MissionControlApp() {
     setSnapshot(simRef.current.getSnapshot());
   }, []);
 
-  // Load local SQLite profile on mount (100% same-origin local API)
+  // Load persisted operator profile on mount (SQLite local API or browser localStorage)
   const loadLocalProfileData = useCallback(async (profileId?: string) => {
+    if (staticMode) {
+      try {
+        const client = new BrowserLocalStorageClient();
+        const data = client.getProfileBundle(profileId);
+        setActiveProfile(data.profile);
+        setProfiles(data.profiles);
+        setScenarioProgress(data.scenarioProgress);
+        setBadges(data.badges);
+        setReplays(data.replays);
+        setLeaderboard(data.leaderboard);
+        setCrtEnabled(data.profile.preferences.crtEnabled);
+        setRealtimeClock(data.profile.preferences.realtimeClock);
+        setSimSpeed(data.profile.preferences.simSpeed);
+      } catch {
+        // Ignore if localStorage blocked
+      }
+      return;
+    }
+
     try {
       const qs = profileId ? `?profileId=${encodeURIComponent(profileId)}` : '';
       const res = await fetch(`/api/profile${qs}`, { cache: 'no-store' });
@@ -108,7 +132,7 @@ export function MissionControlApp() {
     } catch {
       // Keep running seamlessly even if DB API temporarily unavailable
     }
-  }, []);
+  }, [staticMode]);
 
   useEffect(() => {
     void loadLocalProfileData();
@@ -117,6 +141,14 @@ export function MissionControlApp() {
   const persistPreferences = useCallback(
     async (patch: { crtEnabled?: boolean; realtimeClock?: boolean; simSpeed?: 1 | 2 | 4 }) => {
       if (!activeProfile) return;
+      if (staticMode) {
+        try {
+          new BrowserLocalStorageClient().updatePreferences(activeProfile.id, patch);
+        } catch {
+          // Non-fatal
+        }
+        return;
+      }
       try {
         await fetch('/api/profile', {
           method: 'POST',
@@ -131,10 +163,10 @@ export function MissionControlApp() {
         // Non-fatal
       }
     },
-    [activeProfile]
+    [activeProfile, staticMode]
   );
 
-  // Record campaign completions & badges automatically to SQLite
+  // Record campaign completions & badges automatically
   useEffect(() => {
     const out = snapshot.outcome;
     if (out.status === 'RUNNING') return;
@@ -144,6 +176,25 @@ export function MissionControlApp() {
     setIsPlaying(false);
 
     if (snapshot.mode === 'campaign' && snapshot.scenario && activeProfile) {
+      if (staticMode) {
+        try {
+          const updated = new BrowserLocalStorageClient().recordScenarioAttempt({
+            profileId: activeProfile.id,
+            scenarioId: snapshot.scenario.id,
+            completed: out.status === 'VICTORY',
+            aprBps: out.aprBps,
+            healthScore: out.healthScore,
+            badgeCode:
+              out.status === 'VICTORY' ? snapshot.scenario.badgeCode : undefined,
+          });
+          setScenarioProgress(updated.scenarioProgress);
+          setBadges(updated.badges);
+        } catch {
+          // Non-fatal
+        }
+        return;
+      }
+
       void fetch('/api/runs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -164,7 +215,7 @@ export function MissionControlApp() {
         })
         .catch(() => {});
     }
-  }, [snapshot.outcome, snapshot.mode, snapshot.scenario, snapshot.turnCount, activeProfile]);
+  }, [snapshot.outcome, snapshot.mode, snapshot.scenario, snapshot.turnCount, activeProfile, staticMode]);
 
   const startSession = useCallback(
     (mode: GameMode, scenarioId?: string) => {
@@ -373,6 +424,20 @@ export function MissionControlApp() {
       deltaEth: e.deltaGwei !== undefined ? formatSignedGweiToEth(e.deltaGwei, 6) : null,
     }));
 
+    if (staticMode) {
+      const client = new BrowserLocalStorageClient();
+      const pid = activeProfile?.id ?? client.getProfileBundle().profile.id;
+      const saved = client.saveReplay({
+        profileId: pid,
+        mode: snapshot.mode,
+        title,
+        summary,
+        events: serializableEvents,
+      });
+      setReplays(saved.replays);
+      return;
+    }
+
     const res = await fetch('/api/replays', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -393,6 +458,21 @@ export function MissionControlApp() {
   const handleSaveEndlessRun = async () => {
     if (!simRef.current) return;
     const totalBal = simRef.current.getTotalPlayerBalanceAndWallet();
+    if (staticMode) {
+      const client = new BrowserLocalStorageClient();
+      const pid = activeProfile?.id ?? client.getProfileBundle().profile.id;
+      const saved = client.recordEndlessRun({
+        profileId: pid,
+        epochsSurvived: snapshot.state.epoch,
+        finalBalanceGwei: totalBal.toString(),
+        aprBps: snapshot.outcome.aprBps,
+        healthScore: snapshot.outcome.healthScore,
+        slashed: snapshot.state.healthMetrics.slashingEvents > 0,
+      });
+      setLeaderboard(saved.leaderboard);
+      setEndlessSavedToast(true);
+      return;
+    }
     const res = await fetch('/api/runs', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -414,6 +494,10 @@ export function MissionControlApp() {
   };
 
   const handleSwitchProfile = async (profileId: string) => {
+    if (staticMode) {
+      await loadLocalProfileData(profileId);
+      return;
+    }
     const res = await fetch('/api/profile', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -425,6 +509,11 @@ export function MissionControlApp() {
   };
 
   const handleCreateProfile = async (handle: string) => {
+    if (staticMode) {
+      const created = new BrowserLocalStorageClient().createProfile(handle);
+      await loadLocalProfileData(created.id);
+      return;
+    }
     const res = await fetch('/api/profile', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -437,6 +526,11 @@ export function MissionControlApp() {
   };
 
   const handleDeleteReplay = async (id: string) => {
+    if (staticMode) {
+      new BrowserLocalStorageClient().deleteReplay(id);
+      setReplays((prev) => prev.filter((r) => r.id !== id));
+      return;
+    }
     const res = await fetch(`/api/replays?id=${encodeURIComponent(id)}`, {
       method: 'DELETE',
     });
